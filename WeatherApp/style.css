@@ -1,0 +1,89 @@
+* { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",sans-serif; }
+body { background:#f0f0f0; }
+
+.card {
+  width:350px; border-radius:20px; padding:20px; text-align:center;
+  margin:40px auto; color:#fff; box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  transition:background 1s ease-in-out;
+}
+
+/* Themes */
+.sunny { background:linear-gradient(135deg,#f9d423,#ff4e50); }
+.cloudy { background:linear-gradient(135deg,#757f9a,#d7dde8); }
+.rainy { background:linear-gradient(135deg,#00c6fb,#005bea); }
+.stormy { background:linear-gradient(135deg,#434343,#000000); }
+.clear { background:linear-gradient(135deg,#4facfe,#00f2fe); }
+
+.search { display:flex; justify-content:center; margin-bottom:20px; }
+.search input {
+  flex:1; padding:10px; border:none; border-radius:20px 0 0 20px;
+  outline:none; font-size:14px;
+}
+.search button {
+  background:#fff; border:none; border-radius:0 20px 20px 0;
+  padding:0 15px; cursor:pointer;
+}
+.search button img { width:20px; }
+
+.weather-icon { width:100px; margin:10px auto; }
+.temp { font-size:48px; font-weight:bold; }
+.city { font-size:24px; margin-bottom:20px; }
+
+.details { display:grid; grid-template-columns:repeat(2,1fr); gap:15px; }
+.col { background:rgba(255,255,255,0.2); border-radius:12px; padding:10px; }
+.col img { width:30px; margin-bottom:5px; }
+.col p:first-of-type { font-size:18px; font-weight:bold; }
+
+#error { color:#ffdddd; font-weight:bold; margin-top:10px; }
+
+/* Spinner */
+.spinner {
+  border:4px solid rgba(255,255,255,0.3); border-top:4px solid #fff;
+  border-radius:50%; width:40px; height:40px; margin:10px auto;
+  animation:spin 1s linear infinite; display:none;
+}
+@keyframes spin { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+
+/* Fade-in */
+.fade-in { opacity:0; animation:fadeIn 1s forwards; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.forecast {
+  display: flex;
+  overflow-x: auto;
+  gap: 10px;
+  margin-top: 20px;
+  padding-bottom: 10px;
+}
+
+.forecast-day {
+  flex: 0 0 auto;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  min-width: 80px;
+}
+
+.forecast-day img {
+  width: 40px;
+  margin: 5px auto;
+}
+
+.forecast-day p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+.forecast-details {
+  margin-top: 20px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 15px;
+  text-align: center;
+  display: none; /* hidden until clicked */
+}
+
+.forecast-details p {
+  margin: 5px 0;
+  font-size: 14px;
+}
+

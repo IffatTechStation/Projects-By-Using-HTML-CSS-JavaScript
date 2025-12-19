@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App</title>
+  <link rel="stylesheet" href="style.css"> <!-- external CSS -->
+</head>
+<body>
+  <main class="card clear">
+    <!-- Search -->
+    <section class="search">
+      <input id="city-input" type="text" placeholder="Enter city name" spellcheck="false">
+      <button aria-label="Search">
+        <img src="images/search.png" alt="Search icon">
+      </button>
+    </section>
+
+    <!-- Current Weather -->
+    <section class="weather">
+      <img id="icon" src="images/Clear.png" class="weather-icon" alt="weather-icon">
+      <h1 id="temp" class="temp">22°c</h1>
+      <h2 id="city" class="city">Dhaka</h2>
+      <section class="details">
+        <article class="col">
+          <img src="images/humidity.png" alt="humidity icon">
+          <p id="humidity">50%</p><p>Humidity</p>
+        </article>
+        <article class="col">
+          <img src="images/wind.png" alt="wind icon">
+          <p id="wind">15 km/h</p><p>Wind Speed</p>
+        </article>
+        <article class="col">
+          <img src="images/clouds.png" alt="clouds icon">
+          <p id="clouds">40%</p><p>Cloudy</p>
+        </article>
+        <article class="col">
+          <img src="images/rain.png" alt="rain icon">
+          <p id="rain">12mm</p><p>Rainfall</p>
+        </article>
+      </section>
+    </section>
+
+    <!-- Error + Spinner -->
+    <div id="error"></div>
+    <div id="spinner" class="spinner"></div>
+
+    <!-- Forecast -->
+    <section id="forecast" class="forecast"></section>
+    <div id="forecast-details" class="forecast-details"></div>
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+    const apiKey = "50940165def348ce7726f89e331ba703";
+
+    function getWeather(city) {
+      const spinner = document.getElementById("spinner");
+      spinner.style.display = "block";
+
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error("City not found");
+          return response.json();
+        })
+        .then(data => {
+          document.getElementById("error").innerText = "";
+          document.getElementById("temp").innerText = data.main.temp + "°C";
+          document.getElementById("city").innerText = data.name;
+          document.getElementById("icon").src =
+            `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+
+          document.getElementById("humidity").innerText = data.main.humidity + "%";
+          document.getElementById("wind").innerText = data.wind.speed + " km/h";
+          document.getElementById("clouds").innerText = data.clouds.all + "%";
+          document.getElementById("rain").innerText =
+            data.rain ? data.rain["1h"] + "mm" : "0mm";
+
+          // Fade-in effect
+          ["temp","city","icon","humidity","wind","clouds","rain"].forEach(id=>{
+            const el=document.getElementById(id);
+            el.classList.remove("fade-in");
+            void el.offsetWidth;
+            el.classList.add("fade-in");
+          });
+
+          // Theme logic
+          const condition = data.weather[0].main.toLowerCase();
+          const card = document.querySelector(".card");
+          card.className = "card";
+          if (condition.includes("clear")) card.classList.add("clear");
+          else if (condition.includes("cloud")) card.classList.add("cloudy");
+          else if (condition.includes("rain")) card.classList.add("rainy");
+          else if (condition.includes("storm") || condition.includes("thunder"))
+            card.classList.add("stormy");
+          else card.classList.add("sunny");
+
+          // Also fetch forecast
+          getForecast(city);
+        })
+        .catch(error => {
+          document.getElementById("error").innerText = "❌ " + error.message;
+        })
+        .finally(() => {
+          spinner.style.display = "none";
+        });
+    }
+
+    function getForecast(city) {
+      const url = `https://api.openweathermap.org/data/2.5/forecast?q=${city}&appid=${apiKey}&units=metric`;
+
+      fetch(url)
+        .then(response => {
+          if (!response.ok) throw new Error("Forecast not available");
+          return response.json();
+        })
+        .then(data => {
+          const forecastContainer = document.getElementById("forecast");
+          forecastContainer.innerHTML = "";
+          const detailsPanel = document.getElementById("forecast-details");
+          detailsPanel.style.display = "none";
+
+          // Pick one forecast per day (noon)
+          const daily = {};
+          data.list.forEach(item => {
+            const date = new Date(item.dt * 1000);
+            const day = date.toLocaleDateString("en-US", { weekday: "short" });
+            const hour = date.getHours();
+            if (hour === 12 && !daily[day]) {
+              daily[day] = item;
+            }
+          });
+
+          Object.keys(daily).forEach(day => {
+            const item = daily[day];
+            const div = document.createElement("div");
+            div.className = "forecast-day";
+            div.innerHTML = `
+              <p>${day}</p>
+              <img src="https://openweathermap.org/img/wn/${item.weather[0].icon}@2x.png" alt="icon">
+              <p>${Math.round(item.main.temp)}°C</p>
+            `;
+
+            // Click to show details
+            div.addEventListener("click", () => {
+              detailsPanel.innerHTML = `
+                <h3>${day} Details</h3>
+                <p><strong>Description:</strong> ${item.weather[0].description}</p>
+                <p><strong>Humidity:</strong> ${item.main.humidity}%</p>
+                <p><strong>Wind:</strong> ${item.wind.speed} km/h</p>
+                <p><strong>Feels Like:</strong> ${Math.round(item.main.feels_like)}°C</p>
+              `;
+              detailsPanel.style.display = "block";
+            });
+
+            forecastContainer.appendChild(div);
+          });
+        })
+        .catch(error => {
+          console.error("Forecast error:", error);
+        });
+    }
+
+    // Button click
+    document.querySelector(".search button").addEventListener("click", () => {
+      const cityInput = document.getElementById("city-input");
+      const city = cityInput.value.trim();
+      if (city) {
+        getWeather(city);
+        cityInput.value = "";
+      } else {
+        alert("Please enter a city name");
+      }
+    });
+
+    // Enter key
+    document.getElementById("city-input").addEventListener("keypress", (event) => {
+      if (event.key === "Enter") {
+        const cityInput = event.target;
+        const city = cityInput.value.trim();
+        if (city) {
+          getWeather(city);
+          cityInput.value = "";
+        } else {
+          alert("Please enter a city name");
+        }
+      }
+    });
+
+    // Default load
+    getWeather("Dhaka");
+  </script>
+</body>
+</html>
